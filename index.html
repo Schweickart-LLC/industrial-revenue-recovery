@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Industrial Revenue Recovery | Schweickart</title><style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;margin:0;background:#f6f5ee;color:#122f42}
+header{background:#0e293b;color:white;border-bottom:4px solid #199886}
+nav,main{width:min(100% - 36px,1020px);margin:auto}
+nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:18px 0;gap:12px}
+nav a{color:#e4fffc}nav strong,small{font:700 .8rem/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+main{padding:clamp(28px,5vw,65px) 0}h1{font-size:clamp(2rem,5vw,3.7rem);line-height:1.03;letter-spacing:-.045em;margin:0 0 22px}
+p{max-width:72ch} textarea,select,input{display:block;font:1rem/1.6 ui-monospace,monospace;background:white;color:inherit;padding:12px;border:1px solid #789298;border-radius:4px;width:100%;margin:8px 0 16px}
+button,output{font:inherit;display:block;background:#0f3043;color:white;padding:14px 18px;border:0;border-radius:4px;font-weight:650}
+button{cursor:pointer;background:#00695f}button:hover{background:#0c504e}button:disabled{background:#566775;cursor:default}output{margin-top:24px}
+div{overflow:auto}table{border-collapse:collapse;width:100%;background:white}td,th{text-align:left;padding:12px;border-bottom:1px solid #cbd8da}th{background:#e0ebe8}
+a,small{color:#00675e}label{font-weight:650}section{padding:clamp(14px,3vw,28px);background:white;margin:20px 0;border:1px solid #cad8d7;border-radius:6px}
+h2{font-size:1.35rem;margin:.4em 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem}
+:focus-visible{outline:3px solid #ce7819;outline-offset:3px}
+</style>
+<header><nav><a href="https://davidschweickart.github.io/schweickartequipment/">← All projects</a><strong>Schweickart Industries</strong></nav></header>
+<main><h1>Industrial Revenue Recovery</h1><strong>Which invoice lines need a pricing review?</strong><p>Enter one line per invoice item using the applicable agreement price and billed price in USD. Positive differences are candidates for review. Check dates, credits and exceptions before pursuing a claim.</p>
+<p><small>Fictional data · Changes stay in this tab</small></p><label for="data">Invoice,Part,Units,Agreement,Billed · Separate fields with commas. Omit headers and commas inside fields.</label>
+<textarea id="data" rows="6" spellcheck="false">A101,Pump,20,145.25,140
+A102,Valve,10,86,86
+A103,Motor,4,300,305</textarea>
+<button id="reset">Restore sample</button>
+<output aria-live="polite"></output><div><table></table></div>
+<script>
+function integer(s){
+ if(!/^[1-9]\d{0,6}$/.test(s)) throw Error('Enter positive whole units up to 9999999.');
+ return Number(s);
+}
+function cents(s){
+ if(!/^\d{1,10}(\.\d{1,2})?$/.test(s)) throw Error('Check prices. Use up to two decimal places.');
+ return Math.round(Number(s)*100);
+}
+function money(n){
+ if(!Number.isSafeInteger(n)) throw Error('Amount exceeds precision limit.');
+ return (n/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+}
+function parse(input){
+ return input.trim().split(/\r?\n/).map((line,i)=>{
+   const row=line.split(',').map(s=>s.trim());
+   if(row.length!==5||row.includes('')) throw Error('Expected five fields on line '+(i+1));
+   return row;
+ });
+}
+function analyze(rows){
+ let short=0,over=0;
+ const details=rows.map(([id,part,q,a,b])=>{
+   const delta=integer(q)*(cents(a)-cents(b));
+   short+=Math.max(0,delta);
+   over+=Math.max(0,-delta);
+   return [id,part,delta>0?'Underbilled':delta<0?'Overbilled':'Matched',money(Math.abs(delta))];
+ });
+ return [money(short)+' underbilled · '+money(over)+' overbilled',['Invoice','Part','Review','Difference'],details];
+}
+function run(input){return analyze(parse(input))}
+const field=document.querySelector('#data'), original=field.value;
+function render(){
+ const table=document.querySelector('table'),out=document.querySelector('output');
+ table.replaceChildren();
+ try{
+   const [summary,head,rows]=run(field.value);
+   out.textContent=summary;
+   for(const row of [head,...rows]){
+     const tr=table.insertRow();
+     row.forEach((value,i)=>{
+       const cell=document.createElement(row===head?'th':'td');
+       tr.append(cell);
+       cell.textContent=value;
+     });
+   }
+ }catch(error){out.textContent=error.message;}
+}
+field.oninput=render;
+document.querySelector('#reset').onclick=()=>{field.value=original;render();};
+render();
+</script>
+</main></html>

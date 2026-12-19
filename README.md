@@ -1,6 +1,10 @@
 # Industrial Revenue Recovery
 
-**[Run the live demo](https://davidschweickart.github.io/schweickartequipment/industrial-revenue-recovery/)** · [Browse all 23 projects](https://davidschweickart.github.io/schweickartequipment/)
+[Commercial Revenue Recovery](https://davidschweickart.github.io/schweickartequipment/apps/recovery/) — Match contracts, receipts and invoice exports locally.
+
+Supporting example below.
+
+**[Run the live demo](https://davidschweickart.github.io/schweickartequipment/industrial-revenue-recovery/)** · [All applications and examples](https://davidschweickart.github.io/schweickartequipment/)
 
 Check unit prices against an agreement and isolate overbilling from possible shortfalls.
 
